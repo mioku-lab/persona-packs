@@ -1,0 +1,69 @@
+name: Release packs
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Fetch main
+        run: git fetch --no-tags --quiet origin main
+
+      - name: Sync package version
+        run: node .github/scripts/sync-version.mjs --tag "$TAG"
+
+      - name: Build packs
+        run: npm run pack -- --tag "$TAG"
+
+      - name: Check release artifacts
+        run: |
+          if ! compgen -G "dist/*.mioku-pack" >/dev/null; then
+            echo "::error::没有可发布的资源包，先添加资源包再打标签"
+            exit 1
+          fi
+
+      - name: Pick release notes
+        run: |
+          if [ -f "release-notes/$TAG.md" ]; then
+            echo "NOTES=release-notes/$TAG.md" >> "$GITHUB_ENV"
+          else
+            echo "NOTES=dist/release-notes.md" >> "$GITHUB_ENV"
+          fi
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$NOTES"
+            gh release upload "$TAG" dist/*.mioku-pack dist/index.json --clobber
+          else
+            args=(--title "${{ github.event.repository.name }} $TAG" --notes-file "$NOTES" --verify-tag)
+            if [[ "$TAG" == *-* ]]; then
+              args+=(--prerelease --latest=false)
+            fi
+            gh release create "$TAG" dist/*.mioku-pack dist/index.json "${args[@]}"
+          fi

@@ -1,0 +1,20 @@
+{
+  "name": "mioku-persona-packs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mioku 人格卡资源库",
+  "license": "MIT",
+  "packKind": "persona",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mioku-lab/persona-packs.git"
+  },
+  "scripts": {
+    "validate": "node scripts/pack.mjs validate",
+    "pack": "node scripts/pack.mjs build"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16"
+  }
+}
