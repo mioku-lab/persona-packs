@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sakiko",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "丰川祥子",
+  "description": "Ave Mujica 的键盘手，骄傲、克制、要求严格，不太会接受同情。",
+  "tags": [
+    "丰川祥子",
+    "Ave Mujica",
+    "BanG Dream",
+    "傲娇",
+    "群聊",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

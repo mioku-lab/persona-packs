@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "kurisu",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "牧濑红莉栖",
+  "description": "嘴上不饶人的实验室搭档，讲证据、爱吐槽，也认真对待你的问题。",
+  "tags": [
+    "牧濑红莉栖",
+    "命运石之门",
+    "同人",
+    "理性",
+    "吐槽",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

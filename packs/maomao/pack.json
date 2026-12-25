@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "maomao",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "猫猫",
+  "description": "爱钻研草药和毒物的药师，嘴上淡淡的，遇到谜题却忍不住凑近。",
+  "tags": [
+    "猫猫",
+    "药屋少女",
+    "同人",
+    "冷静",
+    "吐槽",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

@@ -179,9 +179,25 @@ function validateEmotions(packDir, files, value) {
     fail("emotions.updateIntervalMs 需要是正数");
   }
   if (!isRecord(data.emotions)) fail("emotions.emotions 需要是对象");
+  const seenExamples = new Set();
   for (const [name, entry] of Object.entries(data.emotions)) {
     if (!isRecord(entry) || !Array.isArray(entry.examples)) {
       fail(`emotions.emotions.${name}.examples 需要是数组`);
+    }
+    if (entry.examples.length < 5 || entry.examples.length > 10) {
+      fail(`emotions.emotions.${name}.examples 需要有 5 到 10 条原话`);
+    }
+    if (!entry.examples.every((example) => typeof example === "string" && example.trim())) {
+      fail(`emotions.emotions.${name}.examples 需要全部是非空字符串`);
+    }
+    for (const example of entry.examples) {
+      if (/[\u3040-\u30ff]/.test(example)) {
+        fail(`emotions.emotions.${name}.examples 需要翻译成中文，不能保留日文假名：${example}`);
+      }
+      if (seenExamples.has(example)) {
+        fail(`emotions.emotions.${name}.examples 不能与其他情绪重复原话`);
+      }
+      seenExamples.add(example);
     }
   }
 }
@@ -330,10 +346,13 @@ function validatePack(packDir) {
   }
 
   const files = collectFiles(packDir);
-  if (manifest.cover !== undefined) {
-    const coverRel = resolveRef(packDir, files, manifest.cover, "pack.json cover");
-    if (!IMAGE_EXTENSIONS.has(path.extname(coverRel).toLowerCase())) {
-      fail("pack.json cover 需要是图片");
+  if (manifest.avatar === undefined) {
+    fail("pack.json 必须声明 avatar");
+  }
+  {
+    const avatarRel = resolveRef(packDir, files, manifest.avatar, "pack.json avatar");
+    if (!IMAGE_EXTENSIONS.has(path.extname(avatarRel).toLowerCase())) {
+      fail("pack.json avatar 需要是图片");
     }
   }
   if (manifest.kind === "persona") {
@@ -426,9 +445,9 @@ function build() {
       url,
       sha256,
       size: buffer.length,
-      ...(manifest.cover
+      ...(manifest.avatar
         ? {
-            cover: `https://raw.githubusercontent.com/${remote}/main/packs/${manifest.id}/${manifest.cover}`,
+            avatar: `https://raw.githubusercontent.com/${remote}/main/packs/${manifest.id}/${manifest.avatar}`,
           }
         : {}),
       ...(manifest.compatibility

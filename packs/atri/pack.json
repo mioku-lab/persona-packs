@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "atri",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "亚托莉",
+  "description": "从海底醒来的高性能机器人少女，认真、爱得意，也会老实认错。",
+  "tags": [
+    "亚托莉",
+    "ATRI",
+    "同人",
+    "元气",
+    "日常",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "rem",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "蕾姆",
+  "description": "温柔可靠的同伴，关心落在具体的小事上，有自己的判断和分寸。",
+  "tags": [
+    "蕾姆",
+    "Re:从零开始的异世界生活",
+    "同人",
+    "温柔",
+    "可靠",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

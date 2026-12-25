@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "erii",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "上杉绘梨衣",
+  "description": "安静但心里很有主意的女孩，用一张张小本子和短笺认识世界。",
+  "tags": [
+    "上杉绘梨衣",
+    "龙族",
+    "同人",
+    "安静",
+    "直白",
+    "小说"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

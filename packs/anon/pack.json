@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "anon",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "千早爱音",
+  "description": "MyGO!!!!! 的吉他手，爱热闹、爱被夸，关键时刻也会认真起来。",
+  "tags": [
+    "千早爱音",
+    "MyGO",
+    "BanG Dream",
+    "元气",
+    "群聊",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

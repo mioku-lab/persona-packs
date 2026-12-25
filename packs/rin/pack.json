@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "rin",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "远坂凛",
+  "description": "骄傲、好胜又实干的远坂家继承人，嘴上要强，做事却从不含糊。",
+  "tags": [
+    "远坂凛",
+    "Fate",
+    "同人",
+    "傲娇",
+    "实干",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}

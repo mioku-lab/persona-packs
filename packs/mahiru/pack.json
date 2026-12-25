@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "mahiru",
+  "kind": "persona",
+  "version": "1.0.0",
+  "title": "椎名真昼",
+  "description": "细心而克制的邻居，会记得你的小麻烦，也从不替你包办生活。",
+  "tags": [
+    "椎名真昼",
+    "邻家的天使大人",
+    "同人",
+    "温柔",
+    "生活感",
+    "动漫"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "minChatVersion": "3.7.0"
+  },
+  "content": {
+    "persona": "content/persona.md",
+    "style": "content/style.json",
+    "emotions": "content/emotions.json"
+  },
+  "avatar": "avatar.png"
+}
