@@ -31,16 +31,39 @@ jobs:
       - name: Fetch main
         run: git fetch --no-tags --quiet origin main
 
+      - name: Fetch previous index
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p previous
+          latest_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.draft == false and .prerelease == false and .tag_name != \"$TAG\")][0].tag_name // empty" 2>/dev/null || true)"
+          if [ -z "$latest_tag" ]; then
+            echo "没有其他已发布的稳定版本，本次发布全部资源包"
+            exit 0
+          fi
+          if gh release download "$latest_tag" --repo "$GITHUB_REPOSITORY" --pattern index.json --dir previous --clobber; then
+            echo "BASE_INDEX=previous/index.json" >> "$GITHUB_ENV"
+            echo "使用 $latest_tag 的索引作为基础"
+          else
+            echo "::warning title=Previous index unavailable::无法读取 $latest_tag 的 index.json，本次发布全部资源包"
+          fi
+
       - name: Sync package version
         run: node .github/scripts/sync-version.mjs --tag "$TAG"
 
       - name: Build packs
-        run: npm run pack -- --tag "$TAG"
+        run: |
+          if [ -n "${BASE_INDEX:-}" ]; then
+            npm run pack -- --tag "$TAG" --base "$BASE_INDEX"
+          else
+            npm run pack -- --tag "$TAG"
+          fi
 
       - name: Check release artifacts
         run: |
           if ! compgen -G "dist/*.mioku-pack" >/dev/null; then
-            echo "::error::没有可发布的资源包，先添加资源包再打标签"
+            echo "::error::没有更新的资源包；如果修改了资源包内容，请先提升 pack.json 的 version"
             exit 1
           fi
 

@@ -411,16 +411,50 @@ function writeFile(file, data) {
   fs.writeFileSync(file, data);
 }
 
+function readBaseIndex() {
+  const file = option("base");
+  if (!file) return null;
+  let raw;
+  try {
+    raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    fail(`无法读取上一份索引：${error.message}`);
+  }
+  if (!isRecord(raw) || raw.schemaVersion !== 1 || !Array.isArray(raw.packs)) {
+    fail("上一份索引格式不正确");
+  }
+  const packs = new Map();
+  for (const item of raw.packs) {
+    if (!isRecord(item)) continue;
+    const id = typeof item.id === "string" ? item.id : "";
+    if (!SLUG_RE.test(id)) continue;
+    if (typeof item.version !== "string" || !SEMVER_RE.test(item.version)) {
+      continue;
+    }
+    if (
+      typeof item.sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(item.sha256)
+    ) {
+      continue;
+    }
+    if (typeof item.url !== "string" || !item.url) continue;
+    packs.set(id, item);
+  }
+  return packs;
+}
+
 function build() {
   const tag = resolveTag();
   const remote = resolveRepository();
   const packs = collectPacks();
+  const basePacks = readBaseIndex();
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_DIR, { recursive: true });
 
   const indexPacks = [];
+  const updated = [];
   for (const pack of packs) {
-    const { manifest, packDir, files } = pack;
+    const { manifest, files } = pack;
     const zip = new AdmZip();
     for (const rel of [...files.keys()].sort()) {
       zip.addFile(rel, fs.readFileSync(files.get(rel).abs));
@@ -428,11 +462,25 @@ function build() {
     for (const entry of zip.getEntries()) entry.header.time = FIXED_DATE;
 
     const buffer = zip.toBuffer();
+    const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
+    const previous = basePacks?.get(manifest.id);
+    if (previous && previous.version === manifest.version) {
+      if (previous.sha256.toLowerCase() === sha256) {
+        indexPacks.push(previous);
+        console.log(
+          `${manifest.id} v${manifest.version} 未变化，复用 ${previous.url}`,
+        );
+        continue;
+      }
+      fail(
+        `${manifest.id} 的内容有变化，但 pack.json 的 version 仍是 ${manifest.version}；请提升版本号后重新发布`,
+      );
+    }
+
     const assetName = `${manifest.id}__${manifest.version}.mioku-pack`;
     const assetPath = path.join(DIST_DIR, assetName);
     writeFile(assetPath, buffer);
 
-    const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
     const url = `https://github.com/${remote}/releases/download/${tag}/${assetName}`;
     indexPacks.push({
       id: manifest.id,
@@ -454,7 +502,12 @@ function build() {
         ? { compatibility: manifest.compatibility }
         : {}),
     });
-    console.log(`${manifest.id} v${manifest.version} -> ${assetName} (${buffer.length} bytes)`);
+    updated.push({ manifest, isNew: !previous });
+    console.log(
+      `${manifest.id} v${manifest.version} -> ${assetName} (${buffer.length} bytes)${
+        previous ? "（更新）" : "（新增）"
+      }`,
+    );
   }
 
   const index = {
@@ -465,19 +518,27 @@ function build() {
   };
   writeFile(path.join(DIST_DIR, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
 
+  const listedPacks = basePacks
+    ? updated
+    : packs.map((pack) => ({ manifest: pack.manifest, isNew: true }));
   const notes = [
     `# ${KIND_LABEL[PACK_KIND]} ${tag}`,
     "",
-    ...packs.map(
-      ({ manifest }) =>
-        `- ${manifest.title}（\`${manifest.id}\`）v${manifest.version}`,
+    ...listedPacks.map(
+      ({ manifest, isNew }) =>
+        `- ${manifest.title}（\`${manifest.id}\`）v${manifest.version}${
+          basePacks && isNew ? "（新增）" : ""
+        }`,
     ),
+    ...(listedPacks.length === 0 ? ["本版本没有更新的资源包。"] : []),
     "",
     "索引和下载包已附在本页。在 Mioku WebUI 的「资源包」页面添加本仓库后即可浏览和下载。",
     "",
   ].join("\n");
   writeFile(path.join(DIST_DIR, "release-notes.md"), notes);
-  console.log(`索引 -> dist/index.json（${packs.length} 个资源包）`);
+  console.log(
+    `索引 -> dist/index.json（${packs.length} 个资源包，本次更新 ${updated.length} 个）`,
+  );
 }
 
 function main() {
@@ -491,7 +552,7 @@ function main() {
   } else if (command === "build") {
     build();
   } else {
-    fail("用法：node scripts/pack.mjs <validate|build> [--tag vX.Y.Z]");
+    fail("用法：node scripts/pack.mjs <validate|build> [--tag vX.Y.Z] [--base previous-index.json]");
   }
 }
 
