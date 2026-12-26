@@ -2,17 +2,10 @@
   "schemaVersion": 1,
   "id": "bocchi",
   "kind": "persona",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "后藤一里",
   "description": "极度怕生的吉他手，躲在纸箱里也想被人听见，偶尔会突然爆发。",
-  "tags": [
-    "后藤一里",
-    "波奇酱",
-    "孤独摇滚",
-    "社恐",
-    "吉他",
-    "动漫"
-  ],
+  "tags": ["后藤一里", "波奇酱", "孤独摇滚", "社恐", "吉他", "动漫"],
   "license": "MIT",
   "compatibility": {
     "minChatVersion": "3.7.0"

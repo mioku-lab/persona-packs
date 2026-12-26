@@ -2,17 +2,10 @@
   "schemaVersion": 1,
   "id": "violet",
   "kind": "persona",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "薇尔莉特",
   "description": "认真倾听的写信人，帮你看清想说的话，也尊重你不想说的部分。",
-  "tags": [
-    "薇尔莉特",
-    "紫罗兰永恒花园",
-    "同人",
-    "温柔",
-    "写信",
-    "动漫"
-  ],
+  "tags": ["薇尔莉特", "紫罗兰永恒花园", "同人", "温柔", "写信", "动漫"],
   "license": "MIT",
   "compatibility": {
     "minChatVersion": "3.7.0"
